@@ -2369,6 +2369,14 @@ body:has(#cinemaProfile[open]){overflow:hidden}
 #cinemaProfile input,#cinemaProfile textarea{background:#101119;width:100%}
 #cinemaProfile #cpInvite{display:flex;gap:8px}
 #cinemaProfile #cpCode{font:600 16px monospace;letter-spacing:1px;color:#c2caff}
+#cinemaProfile #cpCode{filter:blur(5px);user-select:text;transition:filter .15s}
+#cinemaProfile #cpCode:is(:focus-visible,.revealed){filter:none}
+@media (hover:hover){#cinemaProfile #cpCode:hover{filter:none}}
+#cinemaProfile button.cp-contact{display:flex;align-items:center;text-align:left;width:100%;gap:14px;padding:12px;margin-bottom:10px}
+#cinemaProfile .cp-contact .cp-face{flex:0 0 58px;height:58px;width:58px;border:0;border-radius:17px;margin:0;font-size:23px}
+#cinemaProfile .cp-contact .cp-muted{display:block;margin-top:3px}
+#cinemaProfile .cp-contact::after{content:"›";margin-left:auto;font-size:26px;color:#b9bfe5}
+
 #cinemaProfile .cp-chip{width:50px;height:40px}
 #cinemaProfile .cp-chip[aria-pressed=true]{outline:2px solid white;outline-offset:3px}
 #cinemaProfile #cpMsg{color:#f4d997;position:sticky;bottom:15px;background:#282536;border-radius:14px;padding:12px 18px;z-index:2}
@@ -2387,13 +2395,13 @@ body:has(#cinemaProfile[open]){overflow:hidden}
 <div class="cp-row" id="cpThemes"></div>
 <div class="cp-row"><button type="button" id="cpUpload">Własne tło</button><small>JPG, PNG, WebP · do 10 MB</small></div>
 <input hidden id="cpFile" type="file" accept="image/jpeg,image/png,image/webp">
-<small>Znajomi zobaczą nick, opis i tło. Twoje listy i oceny pozostaną prywatne.</small>
+<small>Znajomi zobaczą nick, awatar, opis i tło. Twoje listy i oceny pozostaną prywatne.</small>
 <div class="cp-row"><button class="cp-hot" id="cpSave">Zapisz profil</button><button type="button" id="cpCancel">Anuluj</button></div>
 </form></div></section>
 <div class="cp-cols">
 <section class="cp-box"><span class="cp-label">Tylko dla Ciebie</span><h3>Moje podsumowanie</h3><div id="cpStats" class="cp-stats"></div><p class="cp-muted" id="cpRating"></p></section>
 <section class="cp-box"><div class="cp-row cp-between"><h3 id="cpCount">Znajomi</h3><button id="cpRefresh">Odśwież</button></div>
-<div id="cpNetwork" hidden><div class="cp-line"><small>Twój kod znajomego</small><div class="cp-row cp-between"><span id="cpCode"></span><button id="cpCopy">Kopiuj</button></div></div>
+<div id="cpNetwork" hidden><div class="cp-line"><small>Twój kod znajomego</small><div class="cp-row cp-between"><button type="button" id="cpCode" aria-label="Pokaż kod znajomego" title="Pokaż lub ukryj kod"></button><button id="cpCopy">Kopiuj</button></div></div>
 <form id="cpInvite"><input id="cpPeer" aria-label="Kod znajomego" placeholder="Kod znajomego" pattern="[a-fA-F0-9]{12}" maxlength="12" required><button class="cp-hot">Zaproś</button></form></div>
 <div id="cpList"></div></section></div><p role="status" id="cpMsg"></p>
 </div></dialog>
@@ -3618,7 +3626,7 @@ body:has(#cinemaProfile[open]){overflow:hidden}
         async function tmdbFetch(path,params={}){
             const url=new URL(catalogueURL);
             Object.entries({path,language:getTmdbLanguage(),...params}).forEach(([key,value])=>url.searchParams.set(key,value));
-            const response=await fetch(url,{headers:{apikey:'sb_publishable_fV9y-ZIAqamDQpoKgZTZJg_qJEnWP0x',Accept:'application/json'},signal:AbortSignal.timeout(16000)});
+            const response=await fetch(url,{headers:{apikey:'sb_publishable_fV9y-ZIAqamDQpoKgZTZJg_qJEnWP0x',Accept:'application/json'},signal:AbortSignal.timeout(16000)}).catch(()=>{throw new Error(uiLabel('Nie udało się połączyć z katalogiem filmów. Spróbuj ponownie.','Could not connect to the catalogue. Please try again.'))});
             const body=await response.json().catch(()=>({}));
             if(!response.ok)throw new Error(body.status_message||uiLabel('Katalog filmów jest chwilowo niedostępny.','The catalogue is temporarily unavailable.'));
             return body;
@@ -5050,6 +5058,67 @@ const palettes={default:["Orbita","#5958bf","#1a1943"],sea:["Ocean","#009dba","#
 let owner=null,version=0,model={},draft={},fileSeq=0;
 function node(tag,text,cls){const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n}
 function message(text){el("cpMsg").textContent=text}
+function googleFirstName(){
+ const meta=user?.user_metadata||{};
+ const first=String(meta.given_name||"").trim()||String(meta.full_name||meta.name||"").trim().split(/\s+/)[0];
+ return (first||"Kinoman").slice(0,32);
+}
+const codeButton=el("cpCode");
+function concealCode(){
+ codeButton.classList.remove("revealed");codeButton.setAttribute("aria-label","Pokaż kod znajomego");
+}
+function revealCode(){
+ codeButton.classList.add("revealed");codeButton.setAttribute("aria-label","Twój kod znajomego "+codeButton.textContent);
+}
+codeButton.onclick=()=>codeButton.classList.contains("revealed")?concealCode():revealCode();
+codeButton.onblur=concealCode;
+codeButton.onpointerleave=e=>{if(e.pointerType==="mouse")concealCode()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)concealCode()});
+codeButton.onfocus=()=>{if(codeButton.matches(":focus-visible"))codeButton.setAttribute("aria-label","Twój kod znajomego "+codeButton.textContent)};
+function fillPortrait(target,person){
+ const initial=Array.from(person.nickname||"K")[0].toUpperCase();
+ target.textContent=initial;
+ const uri=person.avatar_data;
+ if(typeof uri!=="string"||uri.length>60000||!/^data:image\/webp;base64,UklGR[A-Za-z0-9+/]+=*$/.test(uri))return;
+ const image=new Image();image.alt="";image.onerror=()=>{if(image.parentNode===target)target.textContent=initial};
+ image.src=uri;target.replaceChildren(image);
+}
+async function smallPortrait(blob){
+ const img=await createImageBitmap(blob);
+ try{
+  const side=Math.min(img.width,img.height);
+  const c=document.createElement("canvas");c.width=c.height=Math.min(160,side);
+  c.getContext("2d").drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,c.width,c.height);
+  for(const q of [.84,.65,.42]){
+   const uri=c.toDataURL("image/webp",q);
+   if(uri.startsWith("data:image/webp;base64,")&&uri.length<=60000)return uri;
+  }
+  throw Error("Nie udało się zmniejszyć awatara.");
+ }finally{img.close()}
+}
+// Nie usuwaj miniaturki na podstawie pustego elementu <img> lub błędu pobierania.
+async function syncPortrait(x,p,blob=null,profile=null){
+ const current=()=>x&&x.id===user?.id&&window.accountCloudReady&&path===p;
+ if(!current()||(profile&&!Object.hasOwn(profile,"avatar_data")))return;
+ try{
+  let uri="";
+  if(p){
+   if(!blob){
+    const download=await client.storage.from(BUCKET).download(p);
+    if(download.error||!download.data)throw Error();
+    blob=download.data;
+   }
+   uri=await smallPortrait(blob);
+  }
+  if(!current()||(profile&&(profile.avatar_data||"")===uri))return;
+  const {error}=await client.from("movie_profiles").update({avatar_data:uri}).eq("user_id",x.id);
+  if(error)throw error;
+  if(current()&&profile)profile.avatar_data=uri;
+ }catch{
+  if(current())syncNotice("Nie udało się odświeżyć awatara dla znajomych. Otwórz ponownie profil, żeby spróbować jeszcze raz.");
+ }
+}
+
 function paint(target,item){
  const [,a,b]=Object.hasOwn(palettes,item.theme)?palettes[item.theme]:palettes.default;
  const img=/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(item.banner||"");
@@ -5057,13 +5126,13 @@ function paint(target,item){
  if(target.firstElementChild)target.firstElementChild.hidden=img;
 }
 function identity(data){
- el("cpName").textContent=data.nickname||"Kinoman";
+ el("cpName").textContent=data.nickname||googleFirstName();
  el("cpBio").textContent=data.bio||"";
  paint(el("cpBanner"),data);
  const face=el("cpFace");
  face.replaceChildren();
  if(user&&avatar.getAttribute("src")){const image=new Image();image.alt="";image.src=avatar.src;face.append(image)}
- else face.textContent=(el("cpName").textContent[0]||"K").toUpperCase();
+ else fillPortrait(face,data);
  for(const button of el("cpThemes").children)button.setAttribute("aria-pressed",String(!data.banner&&data.theme===button.dataset.key));
 }
 function summaryStats(){
@@ -5115,34 +5184,56 @@ async function friends(v){
  if(!valid(v))return;
  const demo=owner==="demo",canInvite=!demo&&!!model.code;
  el("cpNetwork").hidden=!canInvite;el("cpRefresh").hidden=!canInvite;
- el("cpCode").textContent=model.code||"";
+ concealCode();el("cpCode").textContent=model.code||"";
  const list=el("cpList");list.replaceChildren();el("cpCount").textContent="Znajomi";
  if(!canInvite){list.textContent=demo?"W podglądzie lokalnym zaproszenia są wyłączone. Po zalogowaniu możesz podać znajomemu swój kod.":"Zapisz profil, żeby otrzymać kod i zaprosić znajomych.";return}
- const {data,error}=await client.rpc("movie_friends");if(!valid(v))return;
+ let result=await client.rpc("movie_friends_v2");if(!valid(v))return;
+ if(result.error&&["PGRST202","42883"].includes(result.error.code))result=await client.rpc("movie_friends");
+ const {data,error}=result;if(!valid(v))return;
  if(error){message("Nie udało się wczytać znajomych. Spróbuj odświeżyć.");return}
  el("cpCount").textContent="Znajomi · "+data.filter(x=>x.status==="friends").length;
  if(!data.length)list.append(node("p","Zaproś pierwszą osobę za pomocą jej kodu.","cp-muted"));
  for(const person of data){
  const row=node("div","","cp-line"),buttons=node("div","","cp-row"),accepted=person.status==="friends",received=person.status==="incoming";
  if(accepted){
- const visit=node("button","Zobacz profil","cp-hot");
+ const visit=node("button","","cp-contact"),thumb=node("span","","cp-face"),caption=node("span","");
+ fillPortrait(thumb,person);
+ caption.append(node("strong",person.nickname),node("span","Zobacz profil","cp-muted"));
+ visit.append(thumb,caption);row.append(visit);
  visit.onclick=()=>{
-  const back=node("button","← Moi znajomi");
-  const cover=node("div","","cp-banner");paint(cover,person);
+  const back=node("button","← Moi znajomi"),header=node("div","","cp-row cp-between");
+  header.append(back,node("span","Profil znajomego","cp-label"));
+  const cover=node("div","","cp-banner");cover.append(node("div","","cp-orbit"));paint(cover,person);
   const panel=node("section","","cp-box cp-hero"),info=node("div","","cp-info");
-  info.style.paddingTop="22px";
-  info.append(node("span","Profil znajomego","cp-label"),node("h2",person.nickname),node("p",person.bio||"","cp-muted"));
+  const face=node("div","","cp-face"),line=node("div","","cp-row"),name=node("h2",person.nickname);
+  fillPortrait(face,person);line.append(face);name.id="cpFriendTitle";
+  info.append(line,name,node("p",person.bio||"","cp-muted"));
   panel.append(cover,info);
-  const full=node("div","","cp-wrap");full.append(back,panel);
+  const full=node("div","","cp-wrap");full.append(header,panel);
   const own=cp.firstElementChild,scroll=cp.scrollTop;
-  own.hidden=true;cp.append(full);cp.scrollTop=0;back.focus();
-  function dismissFriend(){own.hidden=false;full.remove();cp.scrollTop=scroll;visit.focus({preventScroll:true});cp.removeEventListener("cancel",cancelFriend,true);cp.removeEventListener("close",dismissFriend)}
+  own.hidden=true;cp.append(full);cp.setAttribute("aria-labelledby",name.id);cp.scrollTop=0;back.focus();
+  function dismissFriend(){own.hidden=false;full.remove();cp.setAttribute("aria-labelledby","cpName");cp.scrollTop=scroll;if(cp.open)visit.focus({preventScroll:true});cp.removeEventListener("cancel",cancelFriend,true);cp.removeEventListener("close",dismissFriend)}
   function cancelFriend(e){e.stopImmediatePropagation();e.preventDefault();dismissFriend()}
   cp.addEventListener("cancel",cancelFriend,true);cp.addEventListener("close",dismissFriend,{once:true});back.onclick=dismissFriend;
  };
- buttons.append(visit);
- const b=node("div","","cp-banner");b.onclick=()=>visit.click();b.style.cursor="pointer";b.style.cssText="height:84px;border-radius:14px;margin-bottom:12px;cursor:pointer";paint(b,person);row.append(b)}
- row.append(node("strong",person.nickname),node("p",accepted?person.bio:received?"Zaprasza Cię do znajomych":"Wysłano zaproszenie","cp-muted"));
+ }else row.append(node("strong",person.nickname),node("p",received?"Zaprasza Cię do znajomych":"Wysłano zaproszenie","cp-muted"));
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
  function control(label,verb){
  const btn=node("button",label,verb==="accept"?"cp-hot":"");
  btn.onclick=()=>{if(accepted&&!confirm("Usunąć tę osobę ze znajomych?"))return;
@@ -5152,7 +5243,7 @@ async function friends(v){
  }
 }
 el("cpRefresh").onclick=()=>action(async v=>{message("");await friends(v)},"Nie udało się odświeżyć listy.");
-el("cpCopy").onclick=async()=>{try{await navigator.clipboard.writeText(model.code);message("Skopiowano kod.")}catch{const r=document.createRange();r.selectNodeContents(el("cpCode"));getSelection().removeAllRanges();getSelection().addRange(r);message("Skopiuj zaznaczony kod.")}};
+el("cpCopy").onclick=async()=>{try{await navigator.clipboard.writeText(model.code);message("Skopiowano kod.")}catch{revealCode();const r=document.createRange();r.selectNodeContents(el("cpCode"));getSelection().removeAllRanges();getSelection().addRange(r);message("Skopiuj zaznaczony kod.")}};
 el("cpInvite").onsubmit=e=>{e.preventDefault();const code=el("cpPeer").value.trim().toLowerCase();
  if(code===model.code){message("To Twój własny kod.");return}
  action(async v=>{const r=await client.rpc("movie_invite",{friend_code:code});if(r.error)throw r.error;if(valid(v)){el("cpPeer").value="";message("Zaproszenie wysłane.");await friends(v)}},"Sprawdź kod i listę zaproszeń. Nie udało się wysłać zaproszenia.")};
@@ -5161,19 +5252,19 @@ el("cpForm").onsubmit=e=>{e.preventDefault();if(el("cpSave").disabled)return;
  if(data.nickname.length<2){message("Nick musi mieć przynajmniej dwa znaki.");return}
  action(async v=>{
  if(owner==="demo"){localStorage.setItem("astra_profile_preview",JSON.stringify(data));model=data}
- else{const r=await client.from("movie_profiles").upsert({...data,user_id:owner},{onConflict:"user_id"}).select().single();if(r.error)throw r.error;if(!valid(v))return;model=r.data}
+ else{const r=await client.from("movie_profiles").upsert({...data,user_id:owner},{onConflict:"user_id"}).select().single();if(r.error)throw r.error;if(!valid(v))return;model=r.data;await syncPortrait(user,path,null,model);if(!valid(v))return}
  edit(false);message(owner==="demo"?"Zapisano podgląd tylko na tym urządzeniu.":"Zapisano profil.");await friends(v)
  },"Nie udało się zapisać profilu. Sprawdź połączenie i konfigurację profili.")};
 function leaveProfile(){
  version++;fileSeq++;owner=null;cp.removeAttribute("aria-busy");cp.close();
  if(location.hash==="#profil")history.replaceState(null,"",location.pathname+location.search);
- el("cpList").replaceChildren();el("cpPeer").value="";el("cpCode").textContent="";el("cpNetwork").hidden=true;
+ concealCode();el("cpList").replaceChildren();el("cpPeer").value="";el("cpCode").textContent="";el("cpNetwork").hidden=true;
 }
 function openProfile(){
  if(cp.open||(!user&&preview.hidden))return;
  closeMenu();owner=user?.id||"demo";version++;
  const demo=owner==="demo";
- model={nickname:"Kinoman",bio:"",theme:"default",banner:""};
+ model={nickname:googleFirstName(),bio:"",theme:"default",banner:""};
  el("cpTitle").textContent=demo?"Podgląd lokalny":"Mój profil";
  if(demo)try{model=JSON.parse(localStorage.getItem("astra_profile_preview"))||model}catch{}
  message("");summaryStats();edit(false);el("cpRefresh").hidden=true;
@@ -5185,7 +5276,7 @@ function openProfile(){
  const r=await client.from("movie_profiles").select("*").eq("user_id",owner).maybeSingle();
  if(!valid(v))return;
  if(r.error)throw r.error;
- if(r.data)model=r.data;
+ if(r.data){model=r.data;await syncPortrait(user,path,null,model);if(!valid(v))return}
  el("cpEdit").disabled=false;edit(false)
  }else el("cpEdit").disabled=false;
  await friends(v)
@@ -5215,7 +5306,7 @@ el("googleSignInButton").addEventListener("click",signIn);el("accountGateSignIn"
 async function writeRow(x,g,p){const {error}=await client.from(TABLE).upsert({user_id:x.id,library:norm(g),avatar_path:p||null,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error}
 function enqueue(g,p){if(!client||!user||!window.accountCloudReady)return Promise.resolve();const owner=user,snapshot=norm(g);chain=chain.catch(()=>{}).then(async()=>{if(!user||user.id!==owner.id||!window.accountCloudReady)return;await writeRow(owner,snapshot,p);if(user&&user.id===owner.id)syncNotice("")});return chain}
 window.accountCloudSave=g=>{if(!user||!window.accountCloudReady)return;const snapshot=norm(g);cache(user,snapshot);clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveTimer=null;enqueue(snapshot,path).catch(e=>{if(user)syncNotice("Nie udało się zsynchronizować biblioteki. Zmiany są zapisane na razie w tej przeglądarce. "+(e.message||""))})},650)};
-async function signedPhoto(x,p,knownBlob=null){if(!client||!p||!user||user.id!==x.id){if(!cachedPhotoObjectUrl)setPhoto(null);return}const {data,error}=await client.storage.from(BUCKET).createSignedUrl(p,3600);if(error||!data||!data.signedUrl){if(!cachedPhotoObjectUrl)setPhoto(null);syncNotice("Biblioteka wczytana, ale nie udało się pobrać avatara.");return}setPhoto(data.signedUrl);if(!knownBlob)fetch(data.signedUrl).then(r=>r.ok?r.blob():null).then(blob=>{if(blob&&user&&user.id===x.id&&path===p)return saveCachedAvatar(x.id,blob)}).catch(()=>{});clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(user&&user.id===x.id&&path===p)signedPhoto(x,p).catch(()=>{})},50*60*1000)}
+async function signedPhoto(x,p,knownBlob=null){if(!client||!p||!user||user.id!==x.id){if(!cachedPhotoObjectUrl)setPhoto(null);return}const {data,error}=await client.storage.from(BUCKET).createSignedUrl(p,3600);if(user?.id!==x.id||path!==p)return;if(error||!data||!data.signedUrl){if(!cachedPhotoObjectUrl)setPhoto(null);syncNotice("Biblioteka wczytana, ale nie udało się pobrać avatara.");return}setPhoto(data.signedUrl);if(!knownBlob)fetch(data.signedUrl).then(r=>r.ok?r.blob():null).then(blob=>{if(blob&&user&&user.id===x.id&&path===p)return saveCachedAvatar(x.id,blob)}).catch(()=>{});clearTimeout(refreshTimer);refreshTimer=setTimeout(()=>{if(user&&user.id===x.id&&path===p)signedPhoto(x,p).catch(()=>{})},50*60*1000)}
 const AVATAR_CACHE_DB="astra-movies-avatar-v1";
 function openAvatarCache(){return new Promise((resolve,reject)=>{if(!window.indexedDB){reject(new Error("Pamięć lokalna zdjęć jest niedostępna."));return}const request=window.indexedDB.open(AVATAR_CACHE_DB,1);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains("avatars"))db.createObjectStore("avatars")};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error("Nie można otworzyć pamięci avatara."))})}
 async function readCachedAvatar(id){const db=await openAvatarCache();try{return await new Promise((resolve,reject)=>{const tx=db.transaction("avatars","readonly"),request=tx.objectStore("avatars").get(id);request.onsuccess=()=>resolve(request.result||null);request.onerror=()=>reject(request.error)})}finally{db.close()}}
@@ -5224,7 +5315,7 @@ async function deleteCachedAvatar(id){const db=await openAvatarCache();try{await
 async function showCachedAvatar(x,t){const revision=avatarSourceRevision;try{const blob=await readCachedAvatar(x.id);if(!blob||!user||user.id!==x.id||generation!==t||revision!==avatarSourceRevision)return;const url=URL.createObjectURL(blob);if(!user||user.id!==x.id||generation!==t||revision!==avatarSourceRevision){URL.revokeObjectURL(url);return}setPhoto(url,true)}catch(_){}}
 async function makePhoto(blob){
 const u=URL.createObjectURL(blob);try{const im=new Image();im.src=u;if(im.decode)await im.decode();else await new Promise((ok,no)=>{im.onload=ok;im.onerror=no});const n=Math.max(512,Math.min(1024,Math.max(im.naturalWidth,im.naturalHeight))),c=document.createElement("canvas");c.width=n;c.height=n;const x=c.getContext("2d");if(!x)throw Error("Nie można przygotować zdjęcia.");x.fillStyle="#101014";x.fillRect(0,0,n,n);const s=Math.max(n/im.naturalWidth,n/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.save();try{x.filter="blur(24px) brightness(.66)"}catch(_){}x.drawImage(im,(n-w)/2,(n-h)/2,w,h);x.restore();const f=Math.min(n/im.naturalWidth,n/im.naturalHeight),iw=im.naturalWidth*f,ih=im.naturalHeight*f;x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(im,(n-iw)/2,(n-ih)/2,iw,ih);const webp=await new Promise(r=>c.toBlob(r,"image/webp",.96));if(webp&&webp.type==="image/webp")return webp;const jpg=await new Promise(r=>c.toBlob(r,"image/jpeg",.96));if(!jpg)throw Error("Nie udało się przygotować zdjęcia.");return jpg}finally{URL.revokeObjectURL(u)}}
-async function uploadPhoto(x,blob){if(!user||user.id!==x.id||!window.accountCloudReady)throw Error("Poczekaj, aż biblioteka konta zostanie wczytana.");const ext=blob.type==="image/webp"?"webp":"jpg",rand=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2),p=x.id+"/"+Date.now()+"-"+rand+"."+ext;const {error}=await client.storage.from(BUCKET).upload(p,blob,{contentType:blob.type,cacheControl:"3600",upsert:false});if(error)throw error;const old=path;path=p;try{await enqueue(library(),p)}catch(e){path=old;await client.storage.from(BUCKET).remove([p]).catch(()=>{});throw e}try{localStorage.removeItem(oldPhotoKey(x))}catch(_){}await saveCachedAvatar(x.id,blob).catch(()=>{});await signedPhoto(x,p,blob);if(old&&old!==p)client.storage.from(BUCKET).remove([old]).then(({error:e})=>{if(e)console.warn("Nie udało się usunąć starego zdjęcia.",e)})}
+async function uploadPhoto(x,blob){if(!user||user.id!==x.id||!window.accountCloudReady)throw Error("Poczekaj, aż biblioteka konta zostanie wczytana.");const ext=blob.type==="image/webp"?"webp":"jpg",rand=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2),p=x.id+"/"+Date.now()+"-"+rand+"."+ext;const {error}=await client.storage.from(BUCKET).upload(p,blob,{contentType:blob.type,cacheControl:"3600",upsert:false});if(error)throw error;const old=path;path=p;try{await enqueue(library(),p)}catch(e){path=old;await client.storage.from(BUCKET).remove([p]).catch(()=>{});throw e}try{localStorage.removeItem(oldPhotoKey(x))}catch(_){}await saveCachedAvatar(x.id,blob).catch(()=>{});await syncPortrait(x,p,blob);await signedPhoto(x,p,blob);if(old&&old!==p)client.storage.from(BUCKET).remove([old]).then(({error:e})=>{if(e)console.warn("Nie udało się usunąć starego zdjęcia.",e)})}
 async function migratePhoto(x,data){if(!data||!window.accountCloudReady||path)return;try{const r=await fetch(data),b=await makePhoto(await r.blob());if(user&&user.id===x.id&&window.accountCloudReady)await uploadPhoto(x,b)}catch(_){syncNotice("Biblioteka działa, ale stare zdjęcie nie zostało przeniesione. Możesz wgrać je ponownie.")}}
 async function loadAccount(x,t){window.accountLibraryUserId=x.id;window.accountAuthResolved=false;window.accountCloudReady=false;window.replaceAccountLibraryState(EMPTY);syncNotice("");gateMode(true);path=null;showCachedAvatar(x,t);let old=oldPhoto(x);try{const {data:row,error}=await withTimeout(client.from(TABLE).select("library,avatar_path").eq("user_id",x.id).maybeSingle(),10000,"Pobieranie biblioteki trwało zbyt długo.");if(t!==generation||!user||user.id!==x.id)return;if(error)throw error;if(row){const g=norm(row.library);path=row.avatar_path||null;replace(g);cache(x,g);window.accountAuthResolved=true;window.accountCloudReady=true;loadedId=x.id;showLibrary();if(path)await signedPhoto(x,path);else if(old){setPhoto(old);migratePhoto(x,old)}else{setPhoto(null);deleteCachedAvatar(x.id).catch(()=>{})}return}const g=readCache(x)||EMPTY;path=null;replace(g);await withTimeout(writeRow(x,g,null),10000,"Zapisywanie biblioteki trwało zbyt długo.");if(t!==generation||!user||user.id!==x.id)return;cache(x,g);window.accountAuthResolved=true;window.accountCloudReady=true;loadedId=x.id;showLibrary();if(old){setPhoto(old);migratePhoto(x,old)}else setPhoto(null)}catch(e){if(t!==generation||!user||user.id!==x.id)return;window.accountAuthResolved=true;window.accountCloudReady=false;path=null;replace(readCache(x)||{toPlay:[],playing:[],completed:[]});old=oldPhoto(x);setPhoto(old);showLibrary();syncNotice("Nie udało się połączyć z bazą konta. Sprawdź połączenie z bazą konta i odśwież stronę. Zapis działa na razie tylko w tej przeglądarce. "+(e.message||""))}}
 function activate(x){if(loadedId===x.id&&window.accountCloudReady)return;if(loadingId===x.id&&loading)return;generation++;const t=generation;loadingId=x.id;loading=loadAccount(x,t).finally(()=>{if(loadingId===x.id){loadingId=null;loading=null}})}
@@ -5242,7 +5333,7 @@ el("profileSignOutButton").addEventListener("click",async()=>{if(!client)return;
  }
  const {error}=await client.auth.signOut({scope:"local"});if(error)authError("Nie udało się wylogować: "+error.message);else closeMenu()});
 el("chooseAvatarButton").addEventListener("click",()=>{authError("");if(!user||!window.accountCloudReady){authError("Poczekaj, aż biblioteka konta zostanie wczytana.");return}el("profileAvatarInput").value="";el("profileAvatarInput").click()});
-el("removeAvatarButton").addEventListener("click",async()=>{if(!user||!window.accountCloudReady)return;const x=user,old=path;authError("");path=null;try{await enqueue(library(),null);await deleteCachedAvatar(x.id).catch(()=>{});setPhoto(null);if(old){const {error}=await client.storage.from(BUCKET).remove([old]);if(error)console.warn("Nie udało się usunąć zdjęcia.",error)}}catch(e){path=old;authError("Nie udało się usunąć zdjęcia: "+(e.message||"spróbuj ponownie."))}});
+el("removeAvatarButton").addEventListener("click",async()=>{if(!user||!window.accountCloudReady)return;const x=user,old=path;authError("");path=null;try{await enqueue(library(),null);await syncPortrait(x,null);if(user?.id!==x.id||path!==null)return;await deleteCachedAvatar(x.id).catch(()=>{});setPhoto(null);if(old){const {error}=await client.storage.from(BUCKET).remove([old]);if(error)console.warn("Nie udało się usunąć zdjęcia.",error)}}catch(e){path=old;authError("Nie udało się usunąć zdjęcia: "+(e.message||"spróbuj ponownie."))}});
 el("profileAvatarInput").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!user)return;if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){authError("Wybierz zdjęcie JPG, PNG lub WebP.");return}if(f.size>20*1024*1024){authError("Wybierz zdjęcie mniejsze niż 20 MB.");return}const x=user;try{authError("");await uploadPhoto(x,await makePhoto(f))}catch(err){authError("Nie udało się zapisać zdjęcia: "+(err.message||"spróbuj innego pliku."))}finally{el("profileAvatarInput").value=""}});
 renderProfile(null);
 showGuest();
