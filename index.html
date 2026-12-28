@@ -1414,7 +1414,7 @@ body[data-theme="light"] .movie-search-controls select,body[data-theme="light"] 
 body[data-theme="light"] .movie-service{color:#344054}
 body[data-theme="light"] .movie-personal-rating select{color:#a66a00;background:#fff}
 body[data-theme="light"] .discover-section{background:rgba(255,255,255,.5)}
-body[data-theme="light"] .tmdb-credits img{filter:brightness(0)}
+.tmdb-credits .tmdb-mark img{width:64px;height:auto}body[data-theme="light"] .tmdb-mark{background:#102438}
 @media (max-width:1500px){.game-grid.movie-grid,.movie-search-results{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media (max-width:1100px){.game-grid.movie-grid,.movie-search-results{grid-template-columns:repeat(4,minmax(0,1fr))}.movie-card{height:27rem}}
 @media (max-width:800px){.game-grid.movie-grid,.movie-search-results{grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem}.movie-card{height:26rem}#statsPanel.media-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.movie-search-overlay{padding:1rem}.movie-search-panel{width:100%;max-height:94vh}}
@@ -2666,13 +2666,35 @@ body.bulk-mode :is(#jumpBtn,#jumpMenu),body:has(#accountGate:not([hidden])) :is(
 @media(max-height:500px) and (max-width:1150px){
  #platformList{max-height:calc(100dvh - 154px);min-height:75px}
 }
+</style><style>
+#avatarCrop{width:min(380px,94vw);max-height:94dvh;overflow:auto;background:var(--bg);color:var(--text-main,white);border:1px solid var(--glass-border);border-radius:24px;padding:20px;margin:auto;text-align:center;box-shadow:0 20px 70px #0008}
+body[data-theme="light"] #avatarCrop{color:#14141f}
+#avatarCrop::backdrop{background:#070710bc;backdrop-filter:blur(5px)}
+#avatarCrop canvas{display:block;width:min(240px,64vw,38dvh);height:auto;aspect-ratio:1;margin:18px auto;border-radius:50%;box-shadow:0 0 0 2px var(--accent);touch-action:none;cursor:grab}
+#avatarCrop canvas:active{cursor:grabbing}
+#avatarCrop p{font-size:13px;margin:6px 0;opacity:.8}
+#avatarCrop input{width:100%;margin:12px 0;accent-color:var(--accent)}
+#avatarCrop div{display:flex;justify-content:center;gap:7px;flex-wrap:wrap}
+#avatarCrop button{padding:10px 12px;border:1px solid var(--glass-border);border-radius:12px;background:rgba(var(--accent-rgb),.1);color:inherit;font-weight:650;cursor:pointer}
+#avatarCrop button:last-child{background:var(--accent);color:#10121b}
 </style></head>
 <body><div id="libraryMenuShade" aria-hidden="true"></div><div id="hintFloat" hidden></div><button id="jumpBtn" aria-expanded="false" aria-label="Przejdź do sekcji" title="Przejdź do sekcji"><i class="fa-solid fa-list-ul"></i></button><nav id="jumpMenu" hidden></nav>
 <dialog id="hiddenDlg"><h3 id="hiddenHeading"></h3><div id="hiddenList"></div><button id="hiddenExit"></button></dialog><dialog id="copiesDialog" aria-labelledby="copiesTitle"><h3 id="copiesTitle"></h3><p id="copiesHelp"></p><div id="copyList" aria-live="polite"></div><button id="copiesClose" type="button" autofocus>Zamknij</button></dialog><style>
-body.moving-library-card, body.moving-library-card *{cursor:grabbing!important;user-select:none!important}
+body.moving-library-card{cursor:grabbing!important;user-select:none!important}
+body.moving-library-card .movie-card{cursor:grabbing!important}
+body #movingCardPreview.movie-card{left:0;top:0;will-change:transform;contain:layout paint style}
+body.moving-library-card .game-grid .movie-card.drag-over:not(.dragging){
+    transform:none!important;transition:none!important;will-change:auto;box-shadow:none!important;
+    outline:2px solid var(--accent);outline-offset:2px;
+}
+body.moving-library-card .game-grid .movie-card .img-box::after{animation:none!important}
+body.moving-library-card .game-grid .movie-card .card-overlay{opacity:0!important;transition:none!important}
+.game-grid .movie-card[data-id] .note-input{cursor:text!important;-webkit-user-drag:none;user-select:text!important}
+.game-grid .movie-card[data-id].dragging{opacity:1!important;filter:none!important}
+.game-grid .movie-card[data-id].in-flight{z-index:12!important;opacity:1!important;animation:none!important;pointer-events:none}
 .game-grid .movie-card[data-id]:not(.discover-card){user-select:none}
 .game-grid .movie-card input{user-select:text}
-body #movingCardPreview.movie-card{position:fixed!important;z-index:2147483646!important;background-color:var(--bg)!important;opacity:.97!important;transform:none!important;animation:none!important;transition:none!important;pointer-events:none!important;view-transition-name:none!important;box-shadow:0 12px 40px #0009,0 0 0 2px var(--accent)!important;margin:0!important;overflow:hidden}
+body #movingCardPreview.movie-card{position:fixed!important;z-index:2147483646!important;background-color:var(--bg)!important;opacity:1!important;animation:none!important;transition:none!important;pointer-events:none!important;view-transition-name:none!important;box-shadow:0 12px 40px #0009,0 0 0 2px var(--accent)!important;margin:0!important;overflow:hidden}
 #movingCardPreview *{pointer-events:none!important}
 #movingCardPreview .card-overlay,.bulk-mode .movie-card[data-id] .card-overlay{display:none!important}
 #bulkStart{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin:8px 0}
@@ -2949,7 +2971,7 @@ body[data-theme=light] :is(#bulkCancel,#bulkNo){background:#edeef5}
                 </div>
                 <button type="button" class="discover-refresh" onclick="refreshDiscover()"><i class="fa-solid fa-rotate"></i> Odśwież</button>
             </div>
-        </div><div id="discoverStatus" class="discover-status" aria-live="polite"></div><div id="discoverGrid" class="game-grid movie-grid discover-grid"></div><div class="discover-footer"><button type="button" id="discoverMore" class="discover-more" onclick="loadMoreDiscover()">Pokaż więcej</button><span id="tmdbConnectButton" class="tmdb-connect tmdb-connected" role="status">TMDB połączone</span></div><div class="tmdb-credits"><span class="tmdb-credits-label">Źródła danych</span><a class="tmdb-mark" href="https://www.themoviedb.org/" target="_blank" rel="noopener" aria-label="Odwiedź The Movie Database"><strong>TMDB</strong><span>The Movie Database</span></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB. Dostępność platform: dane JustWatch. <a href="https://developer.themoviedb.org/docs/faq" target="_blank" rel="noopener">Informacje o atrybucji</a></p></div></section>
+        </div><div id="discoverStatus" class="discover-status" aria-live="polite"></div><div id="discoverGrid" class="game-grid movie-grid discover-grid"></div><div class="discover-footer"><button type="button" id="discoverMore" class="discover-more" onclick="loadMoreDiscover()">Pokaż więcej</button><span id="tmdbConnectButton" class="tmdb-connect tmdb-connected" role="status">TMDB połączone</span></div><div class="tmdb-credits"><span class="tmdb-credits-label">Źródła danych</span><a class="tmdb-mark" href="https://www.themoviedb.org/" target="_blank" rel="noopener" aria-label="Odwiedź The Movie Database"><img width="74" height="53" alt="TMDB" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2aWV3Qm94PSIwIDAgMTg1LjA0IDEzMy40Ij48ZGVmcz48c3R5bGU+LmNscy0xe2ZpbGw6dXJsKCNsaW5lYXItZ3JhZGllbnQpO308L3N0eWxlPjxsaW5lYXJHcmFkaWVudCBpZD0ibGluZWFyLWdyYWRpZW50IiB5MT0iNjYuNyIgeDI9IjE4NS4wNCIgeTI9IjY2LjciIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM5MGNlYTEiLz48c3RvcCBvZmZzZXQ9IjAuNTYiIHN0b3AtY29sb3I9IiMzY2JlYzkiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMwMGIzZTUiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48dGl0bGU+QXNzZXQgNDwvdGl0bGU+PGcgaWQ9IkxheWVyXzIiIGRhdGEtbmFtZT0iTGF5ZXIgMiI+PGcgaWQ9IkxheWVyXzEtMiIgZGF0YS1uYW1lPSJMYXllciAxIj48cGF0aCBjbGFzcz0iY2xzLTEiIGQ9Ik01MS4wNiw2Ni43aDBBMTcuNjcsMTcuNjcsMCwwLDEsNjguNzMsNDloLS4xQTE3LjY3LDE3LjY3LDAsMCwxLDg2LjMsNjYuN2gwQTE3LjY3LDE3LjY3LDAsMCwxLDY4LjYzLDg0LjM3aC4xQTE3LjY3LDE3LjY3LDAsMCwxLDUxLjA2LDY2LjdabTgyLjY3LTMxLjMzaDMyLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTg0LjMsMTcuN2gwQTE3LjY3LDE3LjY3LDAsMCwwLDE2Ni42MywwaC0zMi45QTE3LjY3LDE3LjY3LDAsMCwwLDExNi4wNiwxNy43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMTMzLjczLDM1LjM3Wm0tMTEzLDk4aDYzLjlBMTcuNjcsMTcuNjcsMCwwLDAsMTAyLjMsMTE1LjdoMEExNy42NywxNy42NywwLDAsMCw4NC42Myw5OEgyMC43M0ExNy42NywxNy42NywwLDAsMCwzLjA2LDExNS43aDBBMTcuNjcsMTcuNjcsMCwwLDAsMjAuNzMsMTMzLjM3Wm04My45Mi00OWg2LjI1TDEyNS41LDQ5aC04LjM1bC04LjksMjMuMmgtLjFMOTkuNCw0OUg5MC41Wm0zMi40NSwwaDcuOFY0OWgtNy44Wm0yMi4yLDBoMjQuOTVWNzcuMkgxNjcuMVY3MGgxNS4zNVY2Mi44SDE2Ny4xVjU2LjJoMTYuMjVWNDloLTI0Wk0xMC4xLDM1LjRoNy44VjYuOUgyOFYwSDBWNi45SDEwLjFaTTM5LDM1LjRoNy44VjIwLjFINjEuOVYzNS40aDcuOFYwSDYxLjlWMTMuMkg0Ni43NVYwSDM5Wm00MS4yNSwwaDI1VjI4LjJIODhWMjFoMTUuMzVWMTMuOEg4OFY3LjJoMTYuMjVWMGgtMjRabS03OSw0OUg5VjU3LjI1aC4xbDksMjcuMTVIMjRsOS4zLTI3LjE1aC4xVjg0LjRoNy44VjQ5SDI5LjQ1bC04LjIsMjMuMWgtLjFMMTMsNDlIMS4yWm0xMTIuMDksNDlIMTI2YTI0LjU5LDI0LjU5LDAsMCwwLDcuNTYtMS4xNSwxOS41MiwxOS41MiwwLDAsMCw2LjM1LTMuMzcsMTYuMzcsMTYuMzcsMCwwLDAsNC4zNy01LjVBMTYuOTEsMTYuOTEsMCwwLDAsMTQ2LDExNS44YTE4LjUsMTguNSwwLDAsMC0xLjY4LTguMjUsMTUuMSwxNS4xLDAsMCwwLTQuNTItNS41M0ExOC41NSwxOC41NSwwLDAsMCwxMzMuMDcsOTksMzMuNTQsMzMuNTQsMCwwLDAsMTI1LDk4SDExMy4yOVptNy44MS0yOC4yaDQuNmExNy40MywxNy40MywwLDAsMSw0LjY3LjYyLDExLjY4LDExLjY4LDAsMCwxLDMuODgsMS44OCw5LDksMCwwLDEsMi42MiwzLjE4LDkuODcsOS44NywwLDAsMSwxLDQuNTIsMTEuOTIsMTEuOTIsMCwwLDEtMSw1LjA4LDguNjksOC42OSwwLDAsMS0yLjY3LDMuMzQsMTAuODcsMTAuODcsMCwwLDEtNCwxLjgzLDIxLjU3LDIxLjU3LDAsMCwxLTUsLjU1SDEyMS4xWm0zNi4xNCwyOC4yaDE0LjVhMjMuMTEsMjMuMTEsMCwwLDAsNC43My0uNSwxMy4zOCwxMy4zOCwwLDAsMCw0LjI3LTEuNjUsOS40Miw5LjQyLDAsMCwwLDMuMS0zLDguNTIsOC41MiwwLDAsMCwxLjItNC42OCw5LjE2LDkuMTYsMCwwLDAtLjU1LTMuMiw3Ljc5LDcuNzksMCwwLDAtMS41Ny0yLjYyLDguMzgsOC4zOCwwLDAsMC0yLjQ1LTEuODUsMTAsMTAsMCwwLDAtMy4xOC0xdi0uMWE5LjI4LDkuMjgsMCwwLDAsNC40My0yLjgyLDcuNDIsNy40MiwwLDAsMCwxLjY3LTUsOC4zNCw4LjM0LDAsMCwwLTEuMTUtNC42NSw3Ljg4LDcuODgsMCwwLDAtMy0yLjczLDEyLjksMTIuOSwwLDAsMC00LjE3LTEuMywzNC40MiwzNC40MiwwLDAsMC00LjYzLS4zMmgtMTMuMlptNy44LTI4LjhoNS4zYTEwLjc5LDEwLjc5LDAsMCwxLDEuODUuMTcsNS43Nyw1Ljc3LDAsMCwxLDEuNy41OCwzLjMzLDMuMzMsMCwwLDEsMS4yMywxLjEzLDMuMjIsMy4yMiwwLDAsMSwuNDcsMS44MiwzLjYzLDMuNjMsMCwwLDEtLjQyLDEuOCwzLjM0LDMuMzQsMCwwLDEtMS4xMywxLjIsNC43OCw0Ljc4LDAsMCwxLTEuNTcuNjUsOC4xNiw4LjE2LDAsMCwxLTEuNzguMkgxNjVabTAsMTQuMTVoNS45YTE1LjEyLDE1LjEyLDAsMCwxLDIuMDUuMTUsNy44Myw3LjgzLDAsMCwxLDIsLjU1LDQsNCwwLDAsMSwxLjU4LDEuMTcsMy4xMywzLjEzLDAsMCwxLC42MiwyLDMuNzEsMy43MSwwLDAsMS0uNDcsMS45NSw0LDQsMCwwLDEtMS4yMywxLjMsNC43OCw0Ljc4LDAsMCwxLTEuNjcuNyw4LjkxLDguOTEsMCwwLDEtMS44My4yaC03WiIvPjwvZz48L2c+PC9zdmc+"><span>The Movie Database</span></a><p>This product uses the TMDB API but is not endorsed or certified by TMDB. Dostępność platform: dane JustWatch. <a href="https://developer.themoviedb.org/docs/faq" target="_blank" rel="noopener">Informacje o atrybucji</a></p></div></section>
     </div>
 
     <div id="toastStack" aria-live="polite" aria-relevant="additions removals" aria-label="Powiadomienia biblioteki"></div>
@@ -3428,7 +3450,7 @@ body[data-theme=light] :is(#bulkCancel,#bulkNo){background:#edeef5}
             bulkEl('Confirm').close();bulkEl('Titles').replaceChildren();
             document.querySelectorAll('.bulkPick').forEach(button=>{
                 const card=button.parentElement;button.remove();
-                card.classList.remove('picked');card.draggable=!matchMedia('(pointer:coarse)').matches;
+                card.classList.remove('picked');card.draggable=false;
                 for(const child of card.children)child.inert=false;
             });
         }
@@ -5404,7 +5426,59 @@ if (sortValue === 'addedNewest') {
             window.scrollBy(0, velocity);
             dragScrollRaf = requestAnimationFrame(autoScrollWhileDragging);
         }
-        function commitCardReorder(draggedId, draggedType, targetCard, pointerX) {
+        // Animate real tiles with individual translate; keep hover transforms independent.
+        const flights=new Map(),entranceTiles=new Set();
+        function trackEntrance(tile){
+            if(!tile.style.animation.includes('staggeredCardEntrance'))return;
+            entranceTiles.add(tile);
+        }
+        document.addEventListener('animationend',e=>{
+            if(e.animationName!=='staggeredCardEntrance'||!entranceTiles.delete(e.target))return;
+            e.target.style.animation='none';
+            e.target.style.removeProperty('animation-delay');
+        });
+        document.addEventListener('animationcancel',e=>{
+            if(e.animationName==='staggeredCardEntrance'&&!e.target.isConnected)entranceTiles.delete(e.target)
+        });
+        function stopFlights(){
+            for(const [card,animation] of flights){
+                animation.cancel();card.classList.remove('in-flight');
+            }
+            flights.clear();
+        }
+        function shiftTiles(grid,source,change){
+            for(const tile of entranceTiles){
+                tile.style.animation='none';
+                tile.style.removeProperty('animation-delay');
+            }
+            entranceTiles.clear();
+            stopFlights();
+            if(matchMedia('(prefers-reduced-motion: reduce)').matches||!source.animate){change();return}
+            const before=new Map();
+            for(const card of grid.children){
+                const r=card.getBoundingClientRect();
+                if(card===source||r.bottom>-r.height&&r.top<innerHeight+r.height)
+                    before.set(card,[card.offsetLeft,card.offsetTop]);
+            }
+            change();
+            const moves=[];
+            for(const [card,[x,y]] of before){
+                if(card.parentNode!==grid)continue;
+                const dx=x-card.offsetLeft,dy=y-card.offsetTop;
+                if(dx||dy)moves.push([card,dx,dy]);
+            }
+            for(const [card,x,y] of moves){
+                if(card===source)card.classList.add('in-flight');
+                const anim=card.animate([{translate:x+'px '+y+'px'},{translate:'0px 0px'}],
+                    {duration:340,easing:'cubic-bezier(.25,.1,.25,1)'});
+                flights.set(card,anim);
+                anim.onfinish=anim.oncancel=()=>{
+                    if(flights.get(card)!==anim)return;
+                    card.classList.remove('in-flight');flights.delete(card);
+                };
+            }
+        }
+        function commitCardReorder(draggedId, draggedType, targetCard, source) {
             if (!draggedId || !draggedType || !targetCard) return;
             const targetId = targetCard.getAttribute('data-id');
             const targetType = targetCard.getAttribute('data-type');
@@ -5424,12 +5498,22 @@ if (sortValue === 'addedNewest') {
             list.splice(Math.min(targetIdx, list.length), 0, movedItem);
             // Ręczne przeciąganie przełącza sortowanie na własną kolejność,
             // żeby karta nie wróciła na poprzednie miejsce przy następnym renderze.
-            document.getElementById('sortFilter').value = 'newest';
-            localStorage.setItem('astra_movies_v9_sort', 'newest');
-            updateSortMenu();
+            const sort=document.getElementById('sortFilter'),manual=sort.value==='newest';
+            triggerEntranceAnim=false;
+            shiftTiles(targetCard.parentNode,source,()=>{
+                if(manual){
+                    source.style.animation='none';const grid=targetCard.parentNode;
+                    const anchor=draggedIdx<targetIdx?targetCard.nextSibling:targetCard;
+                    if(grid.moveBefore)grid.moveBefore(source,anchor);
+                    else grid.insertBefore(source,anchor);
+                }else{
+                    sort.value='newest';
+                    try{localStorage.setItem('astra_movies_v9_sort','newest')}catch{}
+                    updateSortMenu();
+                    for(const k of ['toPlay','playing','completed'])renderGrid(k+'Grid',state[k],k);
+                }
+            });
             saveOnly();
-            triggerEntranceAnim = false;
-            renderWithTransition();
             showUndoToast('Zmieniono kolejność tytułów', null, false, 'reorder');
         }
 
@@ -5453,13 +5537,13 @@ if (sortValue === 'addedNewest') {
             pointerDrag=null;
             if(!d.ghost)return;
             if(d.card.hasPointerCapture(d.pointerId))d.card.releasePointerCapture(d.pointerId);
-            d.ghost.remove();
+            cancelAnimationFrame(d.paint);d.ghost.remove();
             document.body.classList.remove('moving-library-card');
             d.card.classList.remove('dragging');
             d.target?.classList.remove('drag-over');
             handleDragEnd();
             if(commit&&d.source===state&&d.target?.isConnected)
-                commitCardReorder(d.id,d.type,d.target,d.x);
+                commitCardReorder(d.id,d.type,d.target,d.card);
         }
         function beginPointerDrag(event){
             if(event.pointerType==='touch'||event.button!==0||!event.isPrimary||bulkActive||event.target.closest('button,input,textarea,select,a'))return;
@@ -5475,20 +5559,28 @@ if (sortValue === 'addedNewest') {
             d.x=event.clientX;d.y=event.clientY;
             if(!d.ghost){
                 if(Math.hypot(d.x-d.x0,d.y-d.y0)<6)return;
-                d.card.setPointerCapture(d.pointerId);
+                stopFlights();d.card.setPointerCapture(d.pointerId);
                 const ghost=d.card.cloneNode(true);
                 ghost.removeAttribute('data-id');ghost.removeAttribute('data-type');
                 ghost.removeAttribute('style');ghost.removeAttribute('onclick');ghost.removeAttribute('draggable');
                 ghost.id='movingCardPreview';ghost.inert=true;ghost.setAttribute('aria-hidden','true');
                 ghost.style.width=d.w+'px';ghost.style.height=d.h+'px';
                 ghost.querySelectorAll('img').forEach(img=>img.loading='eager');
+                ghost.querySelectorAll('input,button').forEach(el=>el.tabIndex=-1);
                 d.ghost=ghost;document.body.append(ghost);
                 draggedCardId=d.id;draggedCardType=d.type;
                 d.card.classList.add('dragging');document.body.classList.add('moving-library-card');
             }
             event.preventDefault();
-            d.ghost.style.left=(d.x-d.dx)+'px';d.ghost.style.top=(d.y-d.dy)+'px';
-            updateDragAutoScroll(d.y);targetAtPointer();
+            // Keep the cursor preview independent of drop target hit testing.
+            d.ghost.style.setProperty('transform','translate3d('+(d.x-d.dx)+'px,'+(d.y-d.dy)+'px,0)','important');
+            if(!d.paint)d.paint=requestAnimationFrame(()=>{
+                d.paint=0;
+                if(d!==pointerDrag)return;
+                targetAtPointer();
+                
+                updateDragAutoScroll(d.y);
+            });
         },true);
         document.addEventListener('pointerup',e=>{
             const d=pointerDrag;
@@ -5503,53 +5595,11 @@ if (sortValue === 'addedNewest') {
         window.addEventListener('blur',()=>endPointerDrag());
         document.addEventListener('visibilitychange',()=>{if(document.hidden)endPointerDrag()});
         document.addEventListener('keydown',e=>{if(e.key==='Escape')endPointerDrag()},true);
-        function handleDragStart(event) {if(!this.draggable||matchMedia('(pointer:coarse)').matches){event.preventDefault();return}
-            if(pointerDrag||bulkActive){event.preventDefault();return}
-            const card=this;
-            if(event.target.closest('button,input,textarea,select,a')){event.preventDefault();return;}
-            draggedCardId=card.getAttribute('data-id');
-            draggedCardType=card.getAttribute('data-type');
-            dragPointerY=Number.isFinite(event.clientY)?event.clientY:window.innerHeight/2;
-            suppressCardClickUntil=Date.now()+650;
-            event.dataTransfer.effectAllowed='move';
-            event.dataTransfer.setData('text/plain',draggedCardId);
-            // Deliberately do not call setDragImage: the browser's native snapshot preserves
-            // the true pointer offset and prevents the preview jumping to another screen position.
-            card.classList.add('dragging');
-            updateDragAutoScroll(event.clientY);
-        }
         function handleDragEnd(){
             suppressCardClickUntil=Date.now()+450;
-            document.querySelectorAll('.movie-card').forEach(card=>card.classList.remove('dragging','drag-over'));
-            draggedCardId=null;
-            draggedCardType=null;
+            draggedCardId=draggedCardType=null;
             stopDragAutoScroll();
         }
-        function handleDragOver(event){
-            event.preventDefault();
-            dragPointerY=event.clientY;
-            updateDragAutoScroll(event.clientY);
-            const targetType=this.getAttribute('data-type');
-            if(draggedCardId&&draggedCardType===targetType&&draggedCardId!==this.getAttribute('data-id')){
-                event.dataTransfer.dropEffect='move';
-                document.querySelectorAll('.movie-card.drag-over').forEach(card=>{if(card!==this)card.classList.remove('drag-over');});
-                this.classList.add('drag-over');
-            }else{
-                event.dataTransfer.dropEffect='none';
-                this.classList.remove('drag-over');
-            }
-        }
-        function handleDragLeave(event){
-            if(event.relatedTarget&&this.contains(event.relatedTarget))return;
-            this.classList.remove('drag-over');
-        }
-        function handleDrop(event){
-            event.preventDefault();
-            this.classList.remove('drag-over');
-            commitCardReorder(draggedCardId,draggedCardType,this,event.clientX);
-            handleDragEnd.call(this);
-        }
-
         function matchesPlatformFilter(item,filter){if(filter==='all')return true;return String(item.platform||'').toLocaleLowerCase('pl').includes(String(filter||'').toLocaleLowerCase('pl'));}
 
         function pluralizeDays(days) {
@@ -5620,7 +5670,7 @@ if (sortValue === 'addedNewest') {
  }
  pending.push(sig);build.push({item,index});return null
  });
- for(const unused of current.values())unused.remove();
+ for(const unused of current.values()){entranceTiles.delete(unused);unused.remove()}
  const temp=document.createElement('template');
  temp.innerHTML=build.map(({item,index})=>{
                 const title=displayLibraryTitle(item),poster=item.coverUrl||tmdbImage(item.posterPath||'');
@@ -5636,18 +5686,14 @@ if (sortValue === 'addedNewest') {
                     ? `<div class="playing-meta movie-playing-meta" data-started-at="${Number(item.startedAt)}">${safeText(playingDurationText(Number(item.startedAt)))}</div>`
                     : '<div class="playing-meta movie-playing-meta is-placeholder" aria-hidden="true"></div>';
                 const metaPill=`<span class="movie-meta-pill"><span class="movie-date">${safeText(mediaYear(item))}</span><span class="movie-meta-dot">·</span><span class="movie-type">${mediaTypeLabel(item)}</span></span>`;
-                return `<article class="game-card movie-card" data-id="${safeText(item.id)}" data-type="${type}" data-media-type="${safeText(item.mediaType||'movie')}" data-tmdb-id="${Number(item.tmdbId)||0}" draggable="true" onclick="openGameDetails('${safeText(item.id)}','${type}',event)" style="view-transition-name:card-${safeText(item.id)};${anim}"><div class="img-box"><img src="${safeText(poster)}" class="main-img" draggable="false" alt="${safeText((appLanguage==='en'?'Poster: ':'Plakat: ')+title)}" loading="lazy" onerror="this.style.visibility='hidden';this.nextElementSibling.style.display='grid'"><span class="poster-fallback" aria-hidden="true"><i class="fa-solid fa-film"></i></span>${type==='completed'?badge(item):''}<div class="card-overlay">${actions}<button class="action-btn" title="${uiLabel('Usuń tytuł','Remove title')}" aria-label="${uiLabel('Usuń tytuł','Remove title')}" onclick="removeGame('${safeText(item.id)}','${type}',event)"><i class="fa-solid fa-trash-can" style="color:#ef4444"></i></button></div></div><div class="game-info"><div class="game-title" title="${safeText(title)}">${safeText(title)}</div><div class="movie-meta-row">${metaPill}${rating}</div>${playingMeta}<input type="text" class="note-input" placeholder="" aria-label="${safeText(uiLabel('Notatka do ','Note for ')+title)}" value="${safeText(item.note||'').replace(/"/g,'&quot;')}" onchange="saveGameNote('${safeText(item.id)}','${type}',this)" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()"></div></article>`;
+                return `<article class="game-card movie-card" data-id="${safeText(item.id)}" data-type="${type}" data-media-type="${safeText(item.mediaType||'movie')}" data-tmdb-id="${Number(item.tmdbId)||0}" draggable="false" onclick="openGameDetails('${safeText(item.id)}','${type}',event)" style="view-transition-name:card-${safeText(item.id)};${anim}"><div class="img-box"><img src="${safeText(poster)}" class="main-img" decoding="async" draggable="false" alt="${safeText((appLanguage==='en'?'Poster: ':'Plakat: ')+title)}" loading="lazy" onerror="this.style.visibility='hidden';this.nextElementSibling.style.display='grid'"><span class="poster-fallback" aria-hidden="true"><i class="fa-solid fa-film"></i></span>${type==='completed'?badge(item):''}<div class="card-overlay">${actions}<button class="action-btn" title="${uiLabel('Usuń tytuł','Remove title')}" aria-label="${uiLabel('Usuń tytuł','Remove title')}" onclick="removeGame('${safeText(item.id)}','${type}',event)"><i class="fa-solid fa-trash-can" style="color:#ef4444"></i></button></div></div><div class="game-info"><div class="game-title" title="${safeText(title)}">${safeText(title)}</div><div class="movie-meta-row">${metaPill}${rating}</div>${playingMeta}<input type="text" class="note-input" placeholder="" aria-label="${safeText(uiLabel('Notatka do ','Note for ')+title)}" value="${safeText(item.note||'').replace(/"/g,'&quot;')}" onchange="saveGameNote('${safeText(item.id)}','${type}',this)" onmousedown="event.stopPropagation()" onclick="event.stopPropagation()"></div></article>`;
             }).join('');
 
  container._library=state;const fresh=Array.from(temp.content.children);
- fresh.forEach((card,j)=>{card._cardSignature=pending[j];
+ fresh.forEach((card,j)=>{card._cardSignature=pending[j];trackEntrance(card);
                 decorateBulkCard(card);
-                card.addEventListener('pointerdown',beginPointerDrag);if(matchMedia('(pointer:coarse)').matches)card.draggable=false;card.addEventListener('pointerdown',e=>{if(!bulkActive)card.draggable=e.pointerType!=='touch'&&!matchMedia('(pointer:coarse)').matches;});
-                card.addEventListener('dragstart',handleDragStart);
-                card.addEventListener('dragend',handleDragEnd);
-                card.addEventListener('dragover',handleDragOver);
-                card.addEventListener('dragleave',handleDragLeave);
-                card.addEventListener('drop',handleDrop);
+                card.addEventListener('pointerdown',beginPointerDrag);
+                card.addEventListener('dragstart',e=>e.preventDefault());
             });
  let j=0,cursor=container.firstElementChild;
  if(build.length===ordered.length)container.replaceChildren(temp.content);
@@ -5734,11 +5780,13 @@ if (sortValue === 'addedNewest') {
         };
         window.replayLibraryEntrance = () => {
             for (const gridId of ['toPlayGrid','playingGrid','completedGrid']) {
-                document.getElementById(gridId).querySelectorAll('.game-card').forEach((card,index) => {
-                    card.style.animation = 'none';
-                    void card.offsetWidth;
-                    card.style.animation = 'staggeredCardEntrance .55s var(--bezier) backwards';
-                    card.style.animationDelay = `${Math.min(index,10)*.05}s`;
+                const cards=document.getElementById(gridId).querySelectorAll('.game-card');
+                cards.forEach(card=>card.style.animation='none');
+                if(cards.length)void cards[0].offsetWidth;
+                cards.forEach((card,index)=>{
+                    card.style.animation='staggeredCardEntrance .55s var(--bezier) backwards';
+                    card.style.animationDelay=Math.min(index,10)*.05+'s';
+                    trackEntrance(card);
                 });
             }
         };
@@ -5826,7 +5874,7 @@ if (sortValue === 'addedNewest') {
             }
         });
 
-        document.addEventListener('dragover', (e) => updateDragAutoScroll(e.clientY));
+        
         // Kółko myszy też może przewijać stronę podczas trzymania przeciąganej karty.
         document.addEventListener('wheel', (e) => {
             if (!draggedCardId) return;
@@ -6159,8 +6207,62 @@ async function readCachedAvatar(id){const db=await openAvatarCache();try{return 
 async function saveCachedAvatar(id,blob){if(!blob||!blob.type||!blob.type.startsWith("image/"))return;const db=await openAvatarCache();try{await new Promise((resolve,reject)=>{const tx=db.transaction("avatars","readwrite");tx.objectStore("avatars").put(blob,id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Nie udało się zapisać avatara."))})}finally{db.close()}}
 async function deleteCachedAvatar(id){const db=await openAvatarCache();try{await new Promise((resolve,reject)=>{const tx=db.transaction("avatars","readwrite");tx.objectStore("avatars").delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||new Error("Nie udało się usunąć lokalnej kopii avatara."))})}finally{db.close()}}
 async function showCachedAvatar(x,t,expectedPath){const revision=avatarSourceRevision;try{const blob=await readCachedAvatar(x.id);if(localStorage.getItem("astra_movies_avatar_path_"+x.id)!==expectedPath||path!==expectedPath||!blob||!user||user.id!==x.id||generation!==t||revision!==avatarSourceRevision)return;const url=URL.createObjectURL(blob);if(!user||user.id!==x.id||generation!==t||revision!==avatarSourceRevision){URL.revokeObjectURL(url);return}setPhoto(url,true)}catch(_){}}
-async function makePhoto(blob){
-const u=URL.createObjectURL(blob);try{const im=new Image();im.src=u;if(im.decode)await im.decode();else await new Promise((ok,no)=>{im.onload=ok;im.onerror=no});const n=Math.max(512,Math.min(1024,Math.max(im.naturalWidth,im.naturalHeight))),c=document.createElement("canvas");c.width=n;c.height=n;const x=c.getContext("2d");if(!x)throw Error("Nie można przygotować zdjęcia.");x.fillStyle="#101014";x.fillRect(0,0,n,n);const s=Math.max(n/im.naturalWidth,n/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;x.save();try{x.filter="blur(24px) brightness(.66)"}catch(_){}x.drawImage(im,(n-w)/2,(n-h)/2,w,h);x.restore();const f=Math.min(n/im.naturalWidth,n/im.naturalHeight),iw=im.naturalWidth*f,ih=im.naturalHeight*f;x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(im,(n-iw)/2,(n-ih)/2,iw,ih);const webp=await new Promise(r=>c.toBlob(r,"image/webp",.96));if(webp&&webp.type==="image/webp")return webp;const jpg=await new Promise(r=>c.toBlob(r,"image/jpeg",.96));if(!jpg)throw Error("Nie udało się przygotować zdjęcia.");return jpg}finally{URL.revokeObjectURL(u)}}
+async function makePhoto(blob,edit=false){
+ const u=URL.createObjectURL(blob);
+ try{
+  const im=new Image();im.src=u;await im.decode();
+  const w=im.naturalWidth,h=im.naturalHeight,contain=Math.min(1/w,1/h),cover=Math.max(1/w,1/h);
+  let scale=edit?cover:contain,dx=0,dy=0;
+  function paint(c){
+   const n=c.width,ctx=c.getContext('2d');
+   ctx.fillStyle='#101014';ctx.fillRect(0,0,n,n);
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   if(scale<cover){
+    ctx.save();ctx.filter='blur('+Math.round(n/30)+'px) brightness(.6)';
+    ctx.drawImage(im,n*(1-w*cover)/2,n*(1-h*cover)/2,w*cover*n,h*cover*n);ctx.restore();
+   }
+   ctx.drawImage(im,n*((1-w*scale)/2+dx),n*((1-h*scale)/2+dy),w*scale*n,h*scale*n);
+  }
+  if(edit){
+   const dlg=document.createElement('dialog');dlg.id='avatarCrop';
+   dlg.setAttribute('aria-labelledby','avatarCropTitle');
+   dlg.innerHTML='<strong id="avatarCropTitle">'+authLabel('Dopasuj zdjęcie','Adjust photo')+'</strong><canvas tabindex="0" width="512" height="512"></canvas><p>'+authLabel('Przesuń zdjęcie lub użyj strzałek.','Drag the photo or use arrow keys.')+'</p><input type="range" min="0" max="1000" aria-label="'+authLabel('Powiększenie','Zoom')+'"><div><button>'+authLabel('Dopasuj','Fit')+'</button><button>'+authLabel('Anuluj','Cancel')+'</button><button>'+authLabel('Zapisz','Save')+'</button></div>';
+   const cv=dlg.querySelector('canvas'),range=dlg.querySelector('input'),[fit,cancel,save]=dlg.querySelectorAll('button');
+   const limit=Math.log(cover*3/contain);
+   function refresh(){
+    const clamp=(v,len)=>Math.sign(v)*Math.min(Math.abs(v),Math.max(0,(len*scale-1)/2));
+    dx=clamp(dx,w);dy=clamp(dy,h);paint(cv)
+   }
+   range.value=Math.log(cover/contain)*1000/limit;
+   range.oninput=()=>{scale=contain*Math.exp(limit*range.value/1000);refresh()};
+   fit.onclick=()=>{scale=contain;range.value=0;dx=dy=0;refresh()};
+   let px,py;
+   cv.onpointerdown=e=>{if(e.isPrimary){cv.setPointerCapture(e.pointerId);px=e.clientX;py=e.clientY}};
+   cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){
+    dx+=(e.clientX-px)/cv.clientWidth;dy+=(e.clientY-py)/cv.clientHeight;px=e.clientX;py=e.clientY;refresh()
+   }};
+   cv.onkeydown=e=>{
+    const v={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!v)return;
+    e.preventDefault();dx+=v[0]*.025;dy+=v[1]*.025;refresh()
+   };
+   cancel.onclick=()=>dlg.close('cancel');save.onclick=()=>dlg.close('save');
+   dlg.addEventListener('click',e=>e.stopPropagation());
+   document.body.append(dlg);
+   try{
+    refresh();dlg.showModal();
+    await new Promise(resolve=>dlg.addEventListener('close',resolve,{once:true}));
+    if(dlg.returnValue!=='save')return null;
+   }finally{dlg.remove()}
+  }
+  const c=document.createElement('canvas');
+  c.width=c.height=Math.min(1024,Math.max(1,Math.round(1/scale)));paint(c);
+  const encode=(type,q)=>new Promise(resolve=>c.toBlob(resolve,type,q));
+  const webp=await encode('image/webp',.96);
+  if(webp?.type==='image/webp')return webp;
+  const jpg=await encode('image/jpeg',.96);if(!jpg)throw Error('Nie udało się przygotować zdjęcia.');
+  return jpg;
+ }finally{URL.revokeObjectURL(u)}
+}
 async function uploadPhoto(x,blob){if(!user||user.id!==x.id||!window.accountCloudReady)throw Error("Poczekaj, aż biblioteka konta zostanie wczytana.");const ext=blob.type==="image/webp"?"webp":"jpg",rand=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2),p=x.id+"/"+Date.now()+"-"+rand+"."+ext;const {error}=await client.storage.from(BUCKET).upload(p,blob,{contentType:blob.type,cacheControl:"3600",upsert:false});if(error)throw error;const old=path;path=p;try{await enqueue(library(),p)}catch(e){path=old;await client.storage.from(BUCKET).remove([p]).catch(()=>{});throw e}try{localStorage.removeItem(oldPhotoKey(x))}catch(_){}await storeMovieAvatar(x,p,blob).catch(()=>{});await signedPhoto(x,p,blob);if(old&&old!==p)client.storage.from(BUCKET).remove([old]).then(({error:e})=>{if(e)console.warn("Nie udało się usunąć starego zdjęcia.",e)})}
 async function migratePhoto(x,data){if(!data||!window.accountCloudReady||path)return;try{const r=await fetch(data),b=await makePhoto(await r.blob());if(user&&user.id===x.id&&window.accountCloudReady)await uploadPhoto(x,b)}catch(_){syncNotice("Biblioteka działa, ale stare zdjęcie nie zostało przeniesione. Możesz wgrać je ponownie.")}}
 async function loadAccount(x,t){paintCloud("loading");window.accountLibraryUserId=x.id;window.accountAuthResolved=false;window.accountCloudReady=false;window.replaceAccountLibraryState(EMPTY);syncNotice("");gateMode(true);path=null;setPhoto(null);let old=oldPhoto(x);try{const {data:row,error}=await withTimeout(client.from(TABLE).select("library,avatar_path,updated_at").eq("user_id",x.id).maybeSingle(),10000,"Pobieranie biblioteki trwało zbyt długo.");if(t!==generation||!user||user.id!==x.id)return;if(error)throw error;cloudRevision=row?.updated_at||null;conflict=false;if(row){const g=norm(row.library);
@@ -6191,7 +6293,7 @@ el("profileSignOutButton").addEventListener("click",async()=>{if(!client)return;
  const {error}=await client.auth.signOut({scope:'local'});if(error)authError("Nie udało się wylogować: "+error.message);else closeMenu()});
 el("chooseAvatarButton").addEventListener("click",()=>{authError("");if(!user||!window.accountCloudReady){authError("Poczekaj, aż biblioteka konta zostanie wczytana.");return}el("profileAvatarInput").value="";el("profileAvatarInput").click()});
 el("removeAvatarButton").addEventListener("click",async()=>{if(!user||!window.accountCloudReady)return;const x=user,old=path;authError("");path=null;try{await enqueue(library(),null);await deleteCachedAvatar(x.id).catch(()=>{});setPhoto(null);if(old){const {error}=await client.storage.from(BUCKET).remove([old]);if(error)console.warn("Nie udało się usunąć zdjęcia.",error)}}catch(e){path=old;authError("Nie udało się usunąć zdjęcia: "+(e.message||"spróbuj ponownie."))}});
-el("profileAvatarInput").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!user)return;if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){authError("Wybierz zdjęcie JPG, PNG lub WebP.");return}if(f.size>20*1024*1024){authError("Wybierz zdjęcie mniejsze niż 20 MB.");return}const x=user;try{authError("");await uploadPhoto(x,await makePhoto(f))}catch(err){authError("Nie udało się zapisać zdjęcia: "+(err.message||"spróbuj innego pliku."))}finally{el("profileAvatarInput").value=""}});
+el("profileAvatarInput").addEventListener("change",async e=>{const f=e.target.files&&e.target.files[0];if(!f||!user)return;if(!/^image\/(jpeg|png|webp)$/i.test(f.type)){authError("Wybierz zdjęcie JPG, PNG lub WebP.");return}if(f.size>20*1024*1024){authError("Wybierz zdjęcie mniejsze niż 20 MB.");return}const x=user;try{authError("");const image=await makePhoto(f,true);if(image)await uploadPhoto(x,image)}catch(err){authError("Nie udało się zapisać zdjęcia: "+(err.message||"spróbuj innego pliku."))}finally{el("profileAvatarInput").value=""}});
 let pendingWelcome=null;
 function flushWelcome(){
  if(!pendingWelcome||!user||pendingWelcome.id!==user.id||!window.accountAuthResolved||main.classList.contains("account-locked"))return;
