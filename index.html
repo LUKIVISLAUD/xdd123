@@ -5071,12 +5071,12 @@ function initializeAuthClient(){
    clean.hash=h.toString()?"#"+h.toString():"";
    history.replaceState({},document.title,clean.pathname+clean.search+clean.hash);
    if(!oauthError&&s&&typeof window.showUndoToast==="function"){
-    const g=s.user.user_metadata&&(s.user.user_metadata.full_name||s.user.user_metadata.name||s.user.user_metadata.given_name);
+    const g=(s.user.user_metadata?.given_name||s.user.user_metadata?.full_name||s.user.user_metadata?.name||'').trim().split(/\s+/)[0];
     queueWelcome(s.user,g?"Zalogowano. Witaj, "+g+"!":"Zalogowano przez Google.","login")
    }
    setTimeout(()=>el("authLoading").classList.remove("visible"),950)
   }else if(s&&!error&&!oauthError&&typeof window.showUndoToast==="function"){
-   const g=s.user.user_metadata&&(s.user.user_metadata.full_name||s.user.user_metadata.name||s.user.user_metadata.given_name);
+   const g=(s.user.user_metadata?.given_name||s.user.user_metadata?.full_name||s.user.user_metadata?.name||'').trim().split(/\s+/)[0];
    queueWelcome(s.user,g?"Witaj, "+g+"!":"Witaj!","welcome")
   }
  }).catch(e=>{
